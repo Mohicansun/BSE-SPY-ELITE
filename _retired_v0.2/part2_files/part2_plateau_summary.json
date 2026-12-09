@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "cagr": 20.791776197129707,
+    "maxdd": -9.975882790637215
+  },
+  "top20_settings_nudged": [
+    "mr_ibs_min",
+    "mr_pbso_fast",
+    "mr_pbso_slow",
+    "mr_pbso_max",
+    "mr_pbso_period",
+    "mr_ultosc_entry_min",
+    "mr_ibs_exit_min",
+    "to_dsma_period",
+    "mr_chop_exit_max",
+    "mr_wto_channel",
+    "to_dss_lookback",
+    "mr_ultosc_e_p1",
+    "mr_rocket_smooth",
+    "to_tsa_first",
+    "mr_cmo_min",
+    "mr_rocket_min",
+    "to_tsa_last",
+    "mr_szo",
+    "mr_chop_exit",
+    "mr_crsi_max"
+  ],
+  "n_nudges_total": 80,
+  "cagr_hits_gt_2pp_down": 2,
+  "dd_hits_past_m12pct": 22,
+  "cagr_range": [
+    17.666315630861163,
+    21.400453399068553
+  ],
+  "maxdd_range": [
+    -31.074018921626244,
+    -8.945162387948702
+  ]
+}

@@ -1,0 +1,327 @@
+# CLONE_DIFF.txt — differences between SPY Forecast V1 originals and the SPY Elite copies.
+# Per directive 096 §Part 1 #4: edits are limited to program name/labels, paths, start
+# year 2007, dropped balances+forecast-reading panels, shading source.
+# Generated 2026-12-05 by the directive-096 rebuild.
+
+--- V1/charts/charts_v88.py
++++ Elite/publisher/charts_v88.py
+@@ -153,12 +153,32 @@
+ except Exception:
+     _PROG_CFG = {}
+ _IS_ORIGINAL = (_PROG_CFG.get("program") or "V1") == "Original"
+-
+-PROGRAM = "Bel Sogno SPY Forecast" if _IS_ORIGINAL else "Bel Sogno SPY Forecast Program"
++# [096] third program flag — SPY Elite. Operator directive 096 (2026-12-04 night):
++# "The right template is SPY Forecast V1: a single-ticker SPY program with the
++# family look." Elite re-uses every renderer in this module; only the brand
++# string, mode label, title and footer swap — no plotting changes.
++_IS_ELITE = (_PROG_CFG.get("program") or "V1") == "Elite"
++
++if _IS_ELITE:
++    PROGRAM = "Bel Sogno SPY Elite Program"
++elif _IS_ORIGINAL:
++    PROGRAM = "Bel Sogno SPY Forecast"
++else:
++    PROGRAM = "Bel Sogno SPY Forecast Program"
++
++# [096] short label used in stats boxes + legend entries + risk-off caption.
++# V1 shades by "reading < 45"; Elite shades by "both strategies out" (the
++# exposure_booked_o2o == 0 bar — the same mask V1 uses, re-captioned here).
++_PROGRAM_LABEL = "SPY Elite" if _IS_ELITE else "SPY Forecast"
++_RISK_OFF_CAPTION = ("Risk-off (both strategies out)" if _IS_ELITE
++                     else "Risk-off (reading < 45)")
+ 
+ def mode_label(mode_name: str) -> str:
+     """V1: `ladder_45_60_70` → `Ladder 45 / 60 / 70` ; `scaled` → `Scaled`.
+-    Original (v0.3.13): `scaled` → `Original (vendor's method: exposure = reading / 100)`."""
++    Original (v0.3.13): `scaled` → `Original (vendor's method: exposure = reading / 100)`.
++    [096] Elite: `elite_50_50` → `Trend ORP 50 / Mean Reversion 50`."""
++    if _IS_ELITE and mode_name == "elite_50_50":
++        return "Trend ORP 50 / Mean Reversion 50"
+     if _IS_ORIGINAL and mode_name == "scaled":
+         return "Original (vendor's method: exposure = reading / 100)"
+     if mode_name == "ladder_45_60_70":
+@@ -193,7 +213,8 @@
+     """Full V86-style title string: `<PROGRAM> <tag> — <chart> · Mode: <label>`.
+     ttm-v0.3.13 (2026-11-14): when program.json.program == "Original", drop the
+     `tag` + `Mode:` prefix and emit `<PROGRAM> — Original (vendor's method: ...) — <chart>`
+-    so the title never contains the word "TTM" or "Mode: Scaled"."""
++    so the title never contains the word "TTM" or "Mode: Scaled".
++    [096] Elite: `<PROGRAM> <tag> — <chart> · Mode: Trend ORP 50 / Mean Reversion 50`."""
+     chart = TITLE_MAP.get(window_name)
+     if chart is None and window_name and window_name.startswith("year_"):
+         chart = f"{window_name[5:]} Equity Curve"
+@@ -206,7 +227,12 @@
+ 
+ def _footer_text(mode: str) -> str:
+     """Amendment 1 footer: program spec line in V86 footer style.
+-    ttm-v0.3.13: Original folder shows `program=Original ... convention=A`."""
++    ttm-v0.3.13: Original folder shows `program=Original ... convention=A`.
++    [096] Elite: standing 50/50 Trend ORP + Mean Reversion."""
++    if _IS_ELITE:
++        return ("mode=elite_50_50   strategies=Trend ORP 50% / Mean Reversion 50%   "
++                "Bear Hunter OFF   no borrowing   Basis H   0 bp costs   "
++                "convention=A (open-to-open)")
+     if _IS_ORIGINAL:
+         return f"program=Original   rule=exposure = reading/100 (0-150%, long only)   convention=A (open-to-open)"
+     if mode == "ladder_45_60_70":
+@@ -353,7 +379,7 @@
+     mdd_strat = dd_strat.min()
+     mdd_spy = dd_spy.min()
+     stats_lines = [
+-        f"SPY Forecast : CAGR {cagr_strat_pct:+7.2f}%   MaxDD {mdd_strat:+.2f}%",
++        f"{_PROGRAM_LABEL:<12}: CAGR {cagr_strat_pct:+7.2f}%   MaxDD {mdd_strat:+.2f}%",
+         f"S&P 500      : CAGR {cagr_spy_pct:+7.2f}%   MaxDD {mdd_spy:+.2f}%",
+     ]
+     stats_text = "\n".join(stats_lines)
+@@ -389,7 +415,7 @@
+     # Legend proxies (not drawn; only in legend handles).
+     from matplotlib.patches import Patch as _Patch
+     _ro_proxy = _Patch(facecolor=REGIME_OFF_COLOR, alpha=0.55,
+-                        edgecolor="none", label="Risk-off (reading < 45)")
++                        edgecolor="none", label=_RISK_OFF_CAPTION)
+ 
+     # Pane 1 — equity.
+     # ttm-v0.3.6 (2026-11-08) amendment: when the program's end wealth exceeds
+@@ -408,7 +434,7 @@
+         y_spy   = eq_spy_pct
+         ax_eq.set_ylabel("Return %", fontsize=9)
+     ax_eq.plot(idx, y_strat, color=BASE_ENGINE_COLOR, lw=1.6,
+-                label="SPY Forecast", zorder=3)
++                label=_PROGRAM_LABEL, zorder=3)
+     ax_eq.plot(idx, y_spy, color=SPY_COLOR, lw=1.2, ls="--",
+                 label="S&P 500", zorder=2)
+     # NO event markers (operator Amendment 1: "no markers of any kind").
+@@ -608,7 +634,7 @@
+         (pd.Timestamp(s), pd.Timestamp(e)) for s, e in zip(eng_starts, eng_ends)
+     ]
+     ax.fill_between(idx, dd_g, 0, color=BASE_ENGINE_COLOR, alpha=0.3, lw=0,
+-                     label="SPY Forecast")
++                     label=_PROGRAM_LABEL)
+     ax.plot(idx, dd_g, color=BASE_ENGINE_COLOR, lw=1.2)
+     ax.plot(idx, dd_s, color=SPY_COLOR, lw=0.9, ls="--", label="S&P 500")
+     ax.axhline(0, color="black", lw=0.5)
+@@ -619,8 +645,8 @@
+     hh, ll = ax.get_legend_handles_labels()
+     if off_starts:
+         hh = list(hh) + [_Patch(facecolor=REGIME_OFF_COLOR, alpha=0.55,
+-                                 edgecolor="none", label="Risk-off (reading < 45)")]
+-        ll = list(ll) + ["Risk-off (reading < 45)"]
++                                 edgecolor="none", label=_RISK_OFF_CAPTION)]
++        ll = list(ll) + [_RISK_OFF_CAPTION]
+     if eng_starts:
+         hh = list(hh) + [_Patch(facecolor="none", edgecolor=ENGINE_REGIME_HATCH_COLOR,
+                                  hatch="///", alpha=0.5, lw=0, label="Engine regime-off")]
+@@ -856,7 +882,7 @@
+     x = np.arange(len(yrs)); w = 0.4
+     fig, ax = plt.subplots(figsize=(13.5, 6))
+     bars_strat = ax.bar(x - w/2, [yr_net[y] for y in yrs], width=w,
+-                         color=BASE_ENGINE_COLOR, label="SPY Forecast (net)")
++                         color=BASE_ENGINE_COLOR, label=f"{_PROGRAM_LABEL} (net)")
+     bars_spy = ax.bar(x + w/2, [yr_spy[y] for y in yrs], width=w,
+                        color=SPY_COLOR, label="S&P 500")
+     for i, y in enumerate(yrs):
+@@ -1507,7 +1533,7 @@
+         _spy = spy_eq[sub_mask]; _spy = _spy / _spy.iloc[0]
+         fig, ax = plt.subplots(figsize=(13.5, 6))
+         ax.plot(_net.index, _net.values, color=BASE_ENGINE_COLOR, lw=1.4,
+-                 label="SPY Forecast (net)")
++                 label=f"{_PROGRAM_LABEL} (net)")
+         ax.plot(_spy.index, _spy.values, color=SPY_COLOR, lw=1.0, ls="--",
+                  label="S&P 500 B&H")
+         if with_v86 and v86_eq is not None:
+
+--- V1/publisher/daily_report.py
++++ Elite/publisher/daily_report.py
+@@ -29,7 +29,19 @@
+ import numpy as np
+ 
+ from .css import investor_report_css
+-from .balances import read_balances_file, update_balances_history
++# [096] Elite adopts the V1 report scaffolding; balances are not available
++# here (Elite's publisher never reads balances.txt per directive 096's hard
++# rules). Import guard: V1 has `balances.py` in the same package, Elite
++# does NOT (operator: "Do not copy `balances.py`"). Fall back to no-ops
++# when the import is missing so the composer can skip the overview panel
++# without a runtime error.
++try:
++    from .balances import read_balances_file, update_balances_history
++except ImportError:
++    def read_balances_file(path):
++        return ([], "balances.py not available in Elite publisher")
++    def update_balances_history(*args, **kwargs):
++        return None
+ 
+ 
+ def _fmt_pct(x: float, digits: int = 3, sign: bool = False) -> str:
+@@ -169,12 +181,18 @@
+                        next_reading_label: str, version: str) -> str:
+     """Header strip replacing V86's VIX chips + exposure-multiplier panel.
+ 
+-    SPY Forecast equivalent per directive:
+-      Reading 54.75 (close 2026-10-29)
+-      Ladder row: 45-60 → 50 %
+-      Days in current row: n
+-      Next reading: after tonight's close
+-    """
++    V1 (SPY Forecast) chips: Reading / Ladder row / Days in row / Next reading.
++    [096] Elite chips: Position / Days in position / Next check.
++    Program name in the H1 is swapped to "SPY Elite" when program.json says Elite.
++    """
++    import pathlib as _pl, json as _json
++    try:
++        _pcfg = _json.loads((_pl.Path(__file__).resolve().parent.parent / "program.json").read_text(encoding="utf-8"))
++    except Exception:
++        _pcfg = {}
++    _is_elite = (_pcfg.get("program") or "V1") == "Elite"
++    program_h1 = "SPY Elite Program" if _is_elite else "SPY Forecast Program"
++
+     pill_bg = "#1e3a8a"
+     pill_label = mode.replace("_", " ").title()
+     pill = (
+@@ -182,12 +200,19 @@
+         f"border-radius:5px;background:{pill_bg};color:#fff;"
+         f"vertical-align:middle;'>Mode: {pill_label}</span>"
+     )
+-    chips = (
+-        f"<span class='chip'>Reading {reading_tonight:.2f}</span>"
+-        f"<span class='chip'>Ladder row: {ladder_row_label}</span>"
+-        f"<span class='chip chip-grey'>Days in current row: {days_in_row}</span>"
+-        f"<span class='chip chip-grey'>Next reading: {next_reading_label}</span>"
+-    )
++    if _is_elite:
++        chips = (
++            f"<span class='chip'>Position: {ladder_row_label}</span>"
++            f"<span class='chip chip-grey'>Days in position: {days_in_row}</span>"
++            f"<span class='chip chip-grey'>Next check: {next_reading_label}</span>"
++        )
++    else:
++        chips = (
++            f"<span class='chip'>Reading {reading_tonight:.2f}</span>"
++            f"<span class='chip'>Ladder row: {ladder_row_label}</span>"
++            f"<span class='chip chip-grey'>Days in current row: {days_in_row}</span>"
++            f"<span class='chip chip-grey'>Next reading: {next_reading_label}</span>"
++        )
+     stamp = (
+         f"<div style='margin-top:10px;padding:7px 12px;background:#1e3a8a;"
+         f"border-radius:5px;font-size:13px;font-weight:700;color:#fff;"
+@@ -196,7 +221,7 @@
+     )
+     return (
+         "<div class='header'>"
+-        f"<div><h1>SPY Forecast Program {pill}</h1>"
++        f"<div><h1>{program_h1} {pill}</h1>"
+         f"<div class='subtitle'>{date_str}</div></div>"
+         f"<div style='margin-top:12px;'>{chips}</div>"
+         f"{stamp}"
+@@ -817,11 +842,18 @@
+     except Exception:
+         _pcfg = {}
+     _is_original = (_pcfg.get("program") or "V1") == "Original"
++    # [096] Elite shares Original's no-short-leg fallback (Elite has Trend ORP
++    # + Mean Reversion long legs, no short ladder).
++    _is_elite = (_pcfg.get("program") or "V1") == "Elite"
+     with open(chart_path, "rb") as _f:
+         b64 = base64.b64encode(_f.read()).decode("ascii")
+-    if _is_original:
++    if _is_original or _is_elite:
+         df_r = dr if "date" not in dr.columns else dr.set_index(pd.to_datetime(dr["date"]))
+-        _eq = df_r["equity_net"].astype(float)
++        # Elite has no equity_net column — fall back to cumprod(strategy_net)
++        if "equity_net" in df_r.columns:
++            _eq = df_r["equity_net"].astype(float)
++        else:
++            _eq = (1.0 + df_r["strategy_net"].astype(float).fillna(0.0)).cumprod()
+         _ps = df_r["position_session"].astype(float)
+         yrs_full = (df_r.index[-1] - df_r.index[0]).days / 365.25
+         cagr_full = (_eq.iloc[-1] / _eq.iloc[0]) ** (1 / yrs_full) - 1 if yrs_full > 0 else 0.0
+@@ -1133,6 +1165,13 @@
+     # ttm-v0.3.13 (2026-11-14): program-aware composition. For Original, drop
+     # the Short-ladder live record block entirely (no shorts in scaled mode)
+     # and swap TTM / Mode: Scaled text in the final HTML.
++    # [096] (2026-12-04): Elite composition drops balances (no custodian
++    # table), Portfolio Holdings (needs balances), Reading History (no vendor
++    # reading), Short-ladder record (no ladder), Entry Timing Watch (reading-
++    # dependent). Keeps Header strip, Performance Snapshot, Monthly Returns,
++    # Annual Returns by Leg (Trend ORP + Mean Reversion), Today's P&L,
++    # Trailing-TTM chart, Footer. The Header strip is called with an
++    # Elite-appropriate ladder label (`ladder_row` column = "Both in" / etc.).
+     import pathlib as _pl, json as _json
+     _pcfg = {}
+     try:
+@@ -1140,31 +1179,50 @@
+     except Exception:
+         _pcfg = {}
+     _is_original = (_pcfg.get("program") or "V1") == "Original"
++    _is_elite = (_pcfg.get("program") or "V1") == "Elite"
+ 
+     # Compose HTML
+     css = investor_report_css()
+-    parts = [
+-        "<!DOCTYPE html>",
+-        "<html><head><meta charset='utf-8'>",
+-        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
+-        f"<title>SPY Forecast Program &mdash; Daily Report &mdash; v{version}</title>",
+-        f"<style>{css}</style></head><body><div class='container'>",
+-        _header_strip_html(mode, date_s, reading_tonight, ladder_label,
+-                            days_in_row, "after tonight's close", version),
+-        _portfolio_overview_html(balances_rows, balances_err),
+-        _performance_snapshot_html(dr),
+-        _holdings_html(dr, lock, balances_rows),
+-        _monthly_returns_html(dr, out_dir),
+-        _annual_returns_by_leg_html(dr, out_dir),
+-        _reading_history_html(dr, lock, n=20),
+-        _today_pnl_html(dr),
+-        # ttm-v0.3.13 (2026-11-14): skip short-ladder live record for Original.
+-        "" if _is_original else _short_ladder_live_record_html(dr, lock),
+-        _entry_timing_watch_html(dr),
+-        _ttm_chart_html(ttm_chart_path) if ttm_chart_path else "",
+-        _footer_html(version, mode, out_dir=out_dir, lock=lock),
+-        "</div></body></html>",
+-    ]
++    if _is_elite:
++        parts = [
++            "<!DOCTYPE html>",
++            "<html><head><meta charset='utf-8'>",
++            "<meta name='viewport' content='width=device-width,initial-scale=1'>",
++            f"<title>SPY Elite Program &mdash; Daily Report &mdash; v{version}</title>",
++            f"<style>{css}</style></head><body><div class='container'>",
++            _header_strip_html(mode, date_s, reading_tonight, ladder_label,
++                                days_in_row, "after tonight's close", version),
++            _performance_snapshot_html(dr),
++            _monthly_returns_html(dr, out_dir),
++            _annual_returns_by_leg_html(dr, out_dir),
++            _today_pnl_html(dr),
++            _ttm_chart_html(ttm_chart_path) if ttm_chart_path else "",
++            _footer_html(version, mode, out_dir=out_dir, lock=lock),
++            "</div></body></html>",
++        ]
++    else:
++        parts = [
++            "<!DOCTYPE html>",
++            "<html><head><meta charset='utf-8'>",
++            "<meta name='viewport' content='width=device-width,initial-scale=1'>",
++            f"<title>SPY Forecast Program &mdash; Daily Report &mdash; v{version}</title>",
++            f"<style>{css}</style></head><body><div class='container'>",
++            _header_strip_html(mode, date_s, reading_tonight, ladder_label,
++                                days_in_row, "after tonight's close", version),
++            _portfolio_overview_html(balances_rows, balances_err),
++            _performance_snapshot_html(dr),
++            _holdings_html(dr, lock, balances_rows),
++            _monthly_returns_html(dr, out_dir),
++            _annual_returns_by_leg_html(dr, out_dir),
++            _reading_history_html(dr, lock, n=20),
++            _today_pnl_html(dr),
++            # ttm-v0.3.13 (2026-11-14): skip short-ladder live record for Original.
++            "" if _is_original else _short_ladder_live_record_html(dr, lock),
++            _entry_timing_watch_html(dr),
++            _ttm_chart_html(ttm_chart_path) if ttm_chart_path else "",
++            _footer_html(version, mode, out_dir=out_dir, lock=lock),
++            "</div></body></html>",
++        ]
+     html = "\n".join(parts)
+ 
+     # ttm-v0.3.13 (2026-11-14): Original post-processing. Replace legacy
+
+
+

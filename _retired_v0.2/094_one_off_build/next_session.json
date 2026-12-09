@@ -1,0 +1,10 @@
+{
+  "as_of": "2026-12-04",
+  "lock": "dave_50_50",
+  "trendorp_in_position": false,
+  "mr_in_position": false,
+  "target_exposure_pct": 0.0,
+  "trendorp_changes_next_open": false,
+  "mr_changes_next_open": false,
+  "note": "Standard Elite rule: if a sleeve's exit signal fires at close, it exits at next open. If an entry signal fires, Mean Reversion enters at next open; Trend ORP enters on the next-day limit."
+}

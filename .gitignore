@@ -1,0 +1,13 @@
+# directive 138 sync 2026-12-09 — operator secrets and runtime outputs
+balances.txt
+email_config.json
+*.key
+*.pem
+*.env
+outputs/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

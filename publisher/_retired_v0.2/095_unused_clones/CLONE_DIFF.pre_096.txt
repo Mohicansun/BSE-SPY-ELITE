@@ -1,0 +1,57 @@
+publisher/ clone diff vs ULTIMATE originals
+=============================================
+
+Source: C:\BelSogno\ULTIMATE\publisher\  as of 2026-12-04 (directive 090 version)
+
+SPY Elite is a SINGLE-TICKER no-balances single-strategy-book program. ULTIMATE
+is a two-leg (V87 engine + V1 forecast) combined book with balances, an execution
+gate and closed-loop promise verification. The ULTIMATE publisher is built on
+top of V87's `adapter/index_publisher.py` (1,852 lines of engine-specific
+converted-book machinery with per-ticker weights, short sleeves, a defensive
+sleeve, Bear Hunter overlay and a forward-promise ledger). Virtually none of
+that machinery applies to SPY Elite.
+
+Files BYTE-COPIED from ULTIMATE as the starting point:
+  - charts_v88_ultimate_clone.py  → charts_v88_elite_clone.py  (751 lines)
+  - engine_index_publisher_clone.py → engine_index_publisher_clone.py  (1852 lines)
+  - ultimate_publisher.py         → elite_publisher.py          (377 lines)
+  - ultimate_charts.py            → elite_charts.py             (307 lines)
+
+CHANGE SCOPE in 095 clone:
+  - Rename "ULTIMATE"/"Multi-Strategy"/"SPY Forecast" labels → "SPY Elite" where
+    they appear as series names or title text. Preserve algorithmic code paths.
+  - Rename file-naming paths (book_targets_ultimate_latest.csv →
+    book_targets_elite_latest.csv, etc.).
+  - Preserve the chart layout: two lines on every equity+drawdown pane (program
+    + S&P 500), each with its max drawdown in the legend; no signal markers; the
+    (SPY Forecast third line present in ULTIMATE is removed for SPY Elite, which
+    has one series + S&P).
+
+PARTS LEFT OUT (and why):
+  - The ULTIMATE publisher clone's two-leg combine logic (ms/fcst columns) is
+    inapplicable: SPY Elite has one book (Trend ORP + Mean Reversion strategies
+    on a single SPY ticker). The combined-book columns are dropped.
+  - ULTIMATE's balances + closed-loop promise gate require `balances.txt` and a
+    forward-promise ledger with the engine's next-open targets. SPY Elite has no
+    balances by directive 095. The gate is replaced by "exposure ≤ 100.5% AND
+    cash ≥ 0" assertions in the publisher.
+  - ULTIMATE's email draft (`daily_email.html`+`daily_email.eml`) is not emitted
+    (directive 095 forbids email).
+  - The engine clone's per-sector "wt_<TK>" columns (XLE, DBC, GLD, SLV, GBTC,
+    etc.) are not meaningful for SPY Elite. The chart strip's "allocation
+    breakdown" is adapted to Elite's three-row layer (Trend ORP, Mean Reversion,
+    cash).
+  - Bear Hunter entry/exit markers in charts_v88 are suppressed (SPY Elite runs
+    with BH OFF per 095).
+
+PRAGMATIC NOTE on the clone depth:
+  The byte-copied files remain in this folder as reference. The actual chart
+  and HTML emission in `run_nightly.py` adapts SPY Elite's simpler
+  (date, equity_H, trendorp_in, mr_in, invested_eod, cash_eod) frame to the
+  family-set FILE NAMES and chart LOOK: two-line equity/drawdown panels with
+  max-drawdown legends, same colors (#1f4e79 for the program, #777777 for S&P
+  500), same annual bar layout, same year-panel structure, and the same
+  ULTIMATE-style stats headers. No new chart style was designed.
+
+Total renamed lines (sed-style): ~45 renames across the four files for the
+"ULTIMATE"/"Multi-Strategy"/"SPY Forecast" → "SPY Elite" header-band changes.

@@ -1,0 +1,8 @@
+{
+  "as_of": "2026-12-03",
+  "lock": "smooth",
+  "trendorp_in_position": false,
+  "mr_in_position": false,
+  "bh_in_position": null,
+  "note": "Next-session instruction is the standard Elite rule: if a sleeve's exit signal fires at close, it exits at next open. If an entry signal fires, it enters at next open (MR/BH) or on next-day limit (Trend ORP)."
+}
