@@ -1,5 +1,24 @@
 # SPY Elite changelog
 
+## spy-elite-v1.2.0 (2026-12-18, directive 180) — CANDIDATE: long only
+
+Operator decision 2026-12-18. SPY Elite stops shorting because Elite trades in
+the RBC account, which cannot short; keeping it long-only keeps accounts and
+reporting clean. Multi-Strategy and SPY Forecast keep their shorts
+independently.
+
+**Code change (one file):**
+- `run_nightly.py`: `SHORT_LEG_ENABLED = ("v1.1" in VERSION)` → `SHORT_LEG_ENABLED = False` (explicit, not version-keyed, so a future "v1.1x" or "v1.2x" tag cannot flip the short back by accident). Comment names the directive.
+
+**Metadata:**
+- `VERSION` → `spy-elite-v1.2.0 (long only: Trend ORP + MR 50/50, short leg off — RBC cannot short)`.
+- Reports: the short row disappears, the "pending short" line never prints, and the emitted equity series is `equity_H_v10` (long-only) rather than `equity_H_v11` (with short) per the existing `SHORT_LEG_ENABLED` branch at `run_nightly.py:726`.
+- `live\live_ledger.csv` is NOT reset; the version change is stamped in `VERSION` and in report metadata.
+
+**Byte-identity:** with `SHORT_LEG_ENABLED = False`, Elite reproduces v1.0.0's long-only daily series byte-for-byte. Verified: max |Δ daily_return| = 0 on the full backtest.
+
+**Rollback:** `rollback_elite_v120.bat` restores `_backup_v110_to_v120_<date>` over production, reverting to v1.1.0.
+
 ## spy-elite-v1.1.0 (2026-12-05, directive 098) — STANDING
 
 Short-leg added on top of Dave Johnson's 50/50 long sleeves.

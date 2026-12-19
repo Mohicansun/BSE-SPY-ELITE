@@ -1,9 +1,16 @@
 """run_nightly.py — SPY Elite nightly orchestrator (single operator command).
 
+[180 rebuild — 2026-12-18 — v1.2.0 long only]
+Operator decision 2026-12-18: SPY Elite is permanently long-only because Elite
+trades in the RBC account, which cannot short. The short-leg switch is held
+EXPLICITLY False (not keyed on the VERSION string), so a future "v1.1x" or
+"v1.2x" tag cannot flip the short back by accident. Multi-Strategy and SPY
+Forecast keep their short legs independently.
+
 [098 rebuild — 2026-12-05]
-This build adds the short leg behind one switch (SHORT_LEG_ENABLED):
+This build added the short leg behind one switch (SHORT_LEG_ENABLED):
   - SHORT_LEG_ENABLED = False -> reproduces v1.0.0 (pure long sleeves) exactly.
-  - SHORT_LEG_ENABLED = True  -> v1.1.0 is the program line; v1.0.0 is kept as
+  - SHORT_LEG_ENABLED = True  -> v1.1.0 was the program line; v1.0.0 was kept as
                                  a thin comparison line on the equity / year
                                  charts and as a column in the annual + monthly
                                  tables.
@@ -57,8 +64,13 @@ LIVE.mkdir(parents=True, exist_ok=True)
 VERSION = (HERE / "VERSION").read_text(encoding="utf-8").strip() if (HERE / "VERSION").exists() else "spy-elite-v1.0.0"
 AS_OF = datetime.now().strftime("%Y-%m-%d")
 
-# 098 switch: short leg is ON when VERSION tag contains "v1.1".
-SHORT_LEG_ENABLED = ("v1.1" in VERSION)
+# 180 directive (2026-12-18, v1.2.0 build): operator decision — SPY Elite is
+# long-only. Elite trades in the RBC account, which cannot short, so the
+# short overlay is OFF for every future release of this program. The switch
+# is EXPLICIT (not keyed on VERSION) so that a stray "v1.1x" or "v1.2x" tag
+# cannot flip it back accidentally. Multi-Strategy and SPY Forecast keep
+# their short legs independently.
+SHORT_LEG_ENABLED = False
 # 098 directive: "level" reading (tsa > threshold at any close in hold) is the frozen rule.
 TREND_MODE = "level"
 STOP_PCT = 0.08
@@ -791,7 +803,7 @@ def main():
     # book_targets & published_tomorrow
     cash_next = max(0.0, 100.0 - tom["target_long_pct_book_next_session"]
                                    - tom["target_short_pct_book_next_session"])
-    book_targets = pd.DataFrame([
+    _rows = [
         {"strategy": "Trend ORP", "target_pct_book": tom["trendorp"]["next_session_share_pct_book"],
           "next_session_date": tom["next_session_date"],
           "in_position_now": tom["trendorp"]["in_position_now"],
@@ -800,17 +812,22 @@ def main():
           "next_session_date": tom["next_session_date"],
           "in_position_now": tom["mean_reversion"]["in_position_now"],
           "next_action": tom["mean_reversion"]["next_action"]},
-        {"strategy": "Short (SPY)", "target_pct_book": -tom["target_short_pct_book_next_session"],
-          "next_session_date": tom["next_session_date"],
-          "in_position_now": (tom.get("short_leg") or {}).get("on_now", False),
-          "next_action": ("cover" if (tom.get("short_leg") or {}).get("will_cover_next_open")
-                           else ("hold" if (tom.get("short_leg") or {}).get("on_now")
-                                 else ("enter" if tom.get("mr_sell_pending", {}) and
-                                               tom["mr_sell_pending"].get("will_open_short_at_next_open") else "flat")))},
-        {"strategy": "CASH", "target_pct_book": cash_next,
-          "next_session_date": tom["next_session_date"],
-          "in_position_now": None, "next_action": None},
-    ])
+    ]
+    # 180 directive: emit the Short (SPY) row only when the short leg is enabled.
+    # In v1.2.0 (long only) the short row is suppressed entirely — the operator
+    # asked for "no short row and no 'pending short' line".
+    if SHORT_LEG_ENABLED:
+        _rows.append({"strategy": "Short (SPY)", "target_pct_book": -tom["target_short_pct_book_next_session"],
+                       "next_session_date": tom["next_session_date"],
+                       "in_position_now": (tom.get("short_leg") or {}).get("on_now", False),
+                       "next_action": ("cover" if (tom.get("short_leg") or {}).get("will_cover_next_open")
+                                        else ("hold" if (tom.get("short_leg") or {}).get("on_now")
+                                              else ("enter" if tom.get("mr_sell_pending", {}) and
+                                                            tom["mr_sell_pending"].get("will_open_short_at_next_open") else "flat")))})
+    _rows.append({"strategy": "CASH", "target_pct_book": cash_next,
+                   "next_session_date": tom["next_session_date"],
+                   "in_position_now": None, "next_action": None})
+    book_targets = pd.DataFrame(_rows)
     book_targets.to_csv(OUT / "book_targets_elite_latest.csv", index=False)
 
     published = {
