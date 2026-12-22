@@ -1,0 +1,70 @@
+{
+  "as_of_last_close": "2026-12-21",
+  "next_session_date": "2026-12-22",
+  "trendorp": {
+    "in_position_now": false,
+    "next_action": "flat",
+    "composite_pass": false,
+    "conditions": [
+      {
+        "name": "TrendStrengthA above threshold",
+        "status": "FAIL"
+      },
+      {
+        "name": "Limit buy below close (fills if next-session open or low touches limit)",
+        "status": "N/A"
+      }
+    ],
+    "next_session_share_pct_book": 0.0,
+    "intraday_limit": null
+  },
+  "mean_reversion": {
+    "in_position_now": false,
+    "next_action": "flat",
+    "composite_pass": false,
+    "conditions": [
+      {
+        "name": "IBS(3)",
+        "status": "FAIL"
+      },
+      {
+        "name": "WaveTrend(8,20)",
+        "status": "PASS"
+      },
+      {
+        "name": "PBSlowOsc(11,2,1)",
+        "status": "FAIL"
+      },
+      {
+        "name": "Choppiness(16)",
+        "status": "PASS"
+      },
+      {
+        "name": "UltimateOsc(6,13,28)",
+        "status": "PASS"
+      },
+      {
+        "name": "RSI(High,21)",
+        "status": "PASS"
+      },
+      {
+        "name": "TrendStrengthB(21,112,21)",
+        "status": "PASS"
+      },
+      {
+        "name": "VPN(32,2)",
+        "status": "PASS"
+      }
+    ],
+    "next_session_share_pct_book": 0.0
+  },
+  "short_leg": {
+    "enabled": false
+  },
+  "mr_sell_pending": null,
+  "target_long_pct_book_next_session": 0.0,
+  "target_short_pct_book_next_session": 0.0,
+  "target_net_pct_book_next_session": 0.0,
+  "target_total_abs_pct_next_session": 0.0,
+  "today_exposure_pct_book": 0.0
+}

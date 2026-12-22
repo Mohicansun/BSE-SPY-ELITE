@@ -1,0 +1,94 @@
+{
+  "as_of_last_close": "2026-12-10",
+  "next_session_date": "2026-12-11",
+  "trendorp": {
+    "in_position_now": false,
+    "next_action": "flat",
+    "composite_pass": false,
+    "conditions": [
+      {
+        "name": "TrendStrengthA above threshold",
+        "status": "FAIL"
+      },
+      {
+        "name": "Limit buy below close (fills if next-session open or low touches limit)",
+        "status": "N/A"
+      }
+    ],
+    "next_session_share_pct_book": 0.0,
+    "intraday_limit": null
+  },
+  "mean_reversion": {
+    "in_position_now": false,
+    "next_action": "enter",
+    "composite_pass": true,
+    "conditions": [
+      {
+        "name": "IBS(3)",
+        "status": "PASS"
+      },
+      {
+        "name": "WaveTrend(8,20)",
+        "status": "PASS"
+      },
+      {
+        "name": "PBSlowOsc(11,2,1)",
+        "status": "PASS"
+      },
+      {
+        "name": "Choppiness(16)",
+        "status": "PASS"
+      },
+      {
+        "name": "UltimateOsc(6,13,28)",
+        "status": "PASS"
+      },
+      {
+        "name": "RSI(High,21)",
+        "status": "PASS"
+      },
+      {
+        "name": "TrendStrengthB(21,112,21)",
+        "status": "PASS"
+      },
+      {
+        "name": "VPN(32,2)",
+        "status": "PASS"
+      }
+    ],
+    "next_session_share_pct_book": 50.0
+  },
+  "short_leg": {
+    "enabled": true,
+    "on_now": true,
+    "entry_date": "2026-12-10",
+    "entry_price": 717.9600219726562,
+    "stop_price": 775.3968237304688,
+    "cover_conditions": [
+      {
+        "name": "MR buys again (next session open)",
+        "status": "PASS"
+      },
+      {
+        "name": "Bear Hunter ENTRY on last bar",
+        "status": "FAIL"
+      },
+      {
+        "name": "Trend ORP trend gauge on at close",
+        "status": "FAIL"
+      },
+      {
+        "name": "8% stop breached",
+        "status": "FAIL"
+      }
+    ],
+    "will_cover_next_open": true,
+    "next_session_share_pct_book": 0.0
+  },
+  "mr_sell_pending": null,
+  "target_long_pct_book_next_session": 50.0,
+  "target_short_pct_book_next_session": 0.0,
+  "target_net_pct_book_next_session": 50.0,
+  "target_total_abs_pct_next_session": 50.0,
+  "today_exposure_pct_book": 0.0
+}

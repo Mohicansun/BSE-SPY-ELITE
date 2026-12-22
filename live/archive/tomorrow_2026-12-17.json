@@ -1,0 +1,82 @@
+{
+  "as_of_last_close": "2026-12-17",
+  "next_session_date": "2026-12-18",
+  "trendorp": {
+    "in_position_now": false,
+    "next_action": "flat",
+    "composite_pass": false,
+    "conditions": [
+      {
+        "name": "TrendStrengthA above threshold",
+        "status": "FAIL"
+      },
+      {
+        "name": "Limit buy below close (fills if next-session open or low touches limit)",
+        "status": "N/A"
+      }
+    ],
+    "next_session_share_pct_book": 0.0,
+    "intraday_limit": null
+  },
+  "mean_reversion": {
+    "in_position_now": true,
+    "next_action": "exit",
+    "composite_pass": true,
+    "conditions": [
+      {
+        "name": "IBS(3)",
+        "status": "PASS"
+      },
+      {
+        "name": "Choppiness(15)",
+        "status": "PASS"
+      },
+      {
+        "name": "CMO(19)",
+        "status": "PASS"
+      },
+      {
+        "name": "RocketRSI(7,11)",
+        "status": "PASS"
+      },
+      {
+        "name": "ConnorsRSI(3,3,91)",
+        "status": "PASS"
+      },
+      {
+        "name": "UltimateOsc(8,13,28)",
+        "status": "PASS"
+      },
+      {
+        "name": "SZO(13)",
+        "status": "PASS"
+      },
+      {
+        "name": "TrendStrengthB(18,108,20)",
+        "status": "PASS"
+      }
+    ],
+    "next_session_share_pct_book": 0.0
+  },
+  "short_leg": {
+    "enabled": true,
+    "on_now": false,
+    "entry_date": null,
+    "entry_price": null,
+    "stop_price": null,
+    "cover_conditions": null,
+    "will_cover_next_open": false,
+    "next_session_share_pct_book": 50.0
+  },
+  "mr_sell_pending": {
+    "mr_sells_at_next_open": true,
+    "close_below_200sma": true,
+    "will_open_short_at_next_open": true,
+    "short_size_pct_book_if_open": 50.0
+  },
+  "target_long_pct_book_next_session": 0.0,
+  "target_short_pct_book_next_session": 50.0,
+  "target_net_pct_book_next_session": -50.0,
+  "target_total_abs_pct_next_session": 50.0,
+  "today_exposure_pct_book": 50.57314404271559
+}
